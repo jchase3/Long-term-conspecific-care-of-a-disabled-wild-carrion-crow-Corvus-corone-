@@ -924,11 +924,15 @@ food_beg <- ggplot(
 
 #####################################PART 4#####################################
 #-------------------------------------------------------------------------------
-#--------------------------MAKE COMBINED FIGURE---------------------------------
+#--------------------------MAKE COMBINED FIGURES--------------------------------
 #-------------------------------------------------------------------------------
 ################################################################################
-#(Fig 1. Feeding and solicitation behavior)
+#Fig 1: DC, HC, & illustrations of key behaviors - introduction section
+#Fig 2: Timeline of key events (not made in R) - methods section
+#Fig 3: Feeding and solicitation behaviors (graphs) - results section
 
+#-------------------------------------------------
+#Fig 1: DC , HC, & illustrations of key behaviors
 library(png) #to read png files
 library(grid) #to convert images to ggplot objects
 
@@ -940,21 +944,18 @@ AP_pic <- readPNG("______.png")
 #pictures of the crows
 Crow_heads <- readPNG("______.png")
 
-
 #convert images to ggplot objects
 AF_plot <- as_ggplot(rasterGrob(AF_pic, interpolate = TRUE))
 AP_plot <- as_ggplot(rasterGrob(AP_pic, interpolate = TRUE))
 Crow_heads <- as_ggplot(rasterGrob(Crow_heads, interpolate = TRUE))
 
-#compile the full figure 
+#compile the figure
 #Row 1: (A) Crow_heads
-#Row 2: (B) autofeed_attempt_rate, (C) autofeed_perc_successful
-#Row 3: (D) AF_plot, (E) AP_plot
-#Row 4: (F) behavior_offered, (G) food_beg
-#Rows 1 & 3 (images) shorter; Rows 2 & 4 (plots) full height
+#Row 2: (B) AF_plot, (C) AP_plot
+#(Row 2 shorter than Row 1)
 
-combined_figure <- ggarrange(
-  #Row 1: Panel A (shorter)
+Fig1 <- ggarrange(
+  #Row 1: Panel A
   ggarrange(
     Crow_heads + theme(
       plot.margin = margin(20, 5, 20, 5),
@@ -968,28 +969,7 @@ combined_figure <- ggarrange(
     font.label = list(size = 16, face = "bold")
   ),
   
-  #Row 2: Panels B and C
-  ggarrange(
-    autofeed_attempt_rate + theme(
-      plot.margin = margin(20, 5, 0, 25),
-      plot.background = element_rect(
-        colour = "black",
-        fill = NA,
-        linewidth = 0.8)
-    ),
-    autofeed_perc_successful + theme(
-      plot.margin = margin(20, 5, 0, 25),
-      plot.background = element_rect(
-        colour = "black",
-        fill = NA,
-        linewidth = 0.8)
-    ),
-    ncol = 2,
-    labels = c("B", "C"),
-    font.label = list(size = 16, face = "bold")
-  ),
-  
-  #Row 3: Panels D and E (even shorter than Row 1)
+  #Row 2: Panels B and C (shorter)
   ggarrange(
     AF_plot + theme(
       plot.margin = margin(20, 5, 5, 25),
@@ -1006,11 +986,50 @@ combined_figure <- ggarrange(
         linewidth = 0.8)
     ),
     ncol = 2,
-    labels = c("D", "E"),
+    labels = c("B", "C"),
     font.label = list(size = 16, face = "bold")
   ),
   
-  #Row 4: Panels F and G (same height as Row 2)
+  ncol = 1,
+  heights = c(0.7, 0.4)   #Row 2 shorter than Row 1
+)
+
+#export as tif file
+ggsave(file.path("_________", "______.tif"), #location and file name
+       plot = Fig1, bg = "white", width = 15, height = 7, units = "cm")
+
+
+#--------------------
+#Fig 3: Feeding and solicitation behaviors (graphs)
+
+#compile the full figure 
+#Row 1: (A) autofeed_attempt_rate, (B) autofeed_perc_successful
+#Row 4: (C) behavior_offered, (D) food_beg
+
+Fig3 <- ggarrange(
+  
+  #Row 1: Panels A and B
+  ggarrange(
+    autofeed_attempt_rate + theme(
+      plot.margin = margin(20, 5, 0, 25),
+      plot.background = element_rect(
+        colour = "black",
+        fill = NA,
+        linewidth = 0.8)
+    ),
+    autofeed_perc_successful + theme(
+      plot.margin = margin(20, 5, 0, 25),
+      plot.background = element_rect(
+        colour = "black",
+        fill = NA,
+        linewidth = 0.8)
+    ),
+    ncol = 2,
+    labels = c("A", "B"),
+    font.label = list(size = 16, face = "bold")
+  ),
+  
+  #Row 2: Panels C and D
   ggarrange(
     behavior_offered + theme(
       plot.margin = margin(20, 5, 10, 25),
@@ -1027,14 +1046,13 @@ combined_figure <- ggarrange(
         linewidth = 0.8)
     ),
     ncol = 2,
-    labels = c("F", "G"),
+    labels = c("C", "D"),
     font.label = list(size = 16, face = "bold")
   ),
   
-  ncol = 1,
-  heights = c(0.7, 1, 0.4, 1)   #Rows 1 & 3 shorter; Rows 2 & 4 full height
+  ncol = 1
 )
 
-#export as tiff file
-ggsave(file.path("_________", "______.tiff"), #location and file name
-       plot = combined_figure, bg = "white", width = 18, height = 22, units = "cm")
+#export as tif file
+ggsave(file.path("_________", "______.tif"), #location and file name
+       plot = Fig3, bg = "white", width = 18, height = 15, units = "cm")
